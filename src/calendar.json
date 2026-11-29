@@ -9,6 +9,7 @@
     },
     "url": "https://ord.voltura.se/",
     "image": "ord",
+    "sample": "ord",
     "note": {
       "sv": "Välkommen in i december. Sätt på något varmt och öppna den första luckan.",
       "en": "Welcome to December. Put the kettle on and open the first door."
@@ -24,6 +25,7 @@
     },
     "url": "https://textclock.voltura.se/",
     "image": "clock",
+    "sample": "clock",
     "note": {
       "sv": "Häng en stjärna i fönstret och låt den lysa för någon på väg hem.",
       "en": "Hang a star in the window and let it shine for someone on their way home."
@@ -39,6 +41,7 @@
     },
     "url": "https://markdown.voltura.se/",
     "image": "markdown",
+    "sample": "greeting",
     "note": {
       "sv": "En liten kvällspromenad räcker långt när snön har lagt sig.",
       "en": "A short evening walk goes a long way when the snow has settled."
@@ -54,6 +57,7 @@
     },
     "url": "https://voltura.github.io/QuickFolders/",
     "image": "folders",
+    "sample": "folders",
     "note": {
       "sv": "Skriv en julhälsning till någon du har tänkt på.",
       "en": "Write a Christmas greeting to someone who’s been on your mind."
@@ -69,6 +73,7 @@
     },
     "url": "https://voltura.se/places/",
     "image": "places",
+    "sample": "places",
     "note": {
       "sv": "Kanel och apelsin får köket att dofta jul.",
       "en": "Cinnamon and orange make the kitchen smell like Christmas."
@@ -192,6 +197,7 @@
     },
     "url": "https://music.voltura.se/",
     "image": "music",
+    "sample": "radio",
     "note": {
       "sv": "Lucia lyser upp morgonen med sång, ljus och saffransdoft.",
       "en": "Lucia lights up the morning with songs, candles and the scent of saffron."
@@ -222,6 +228,7 @@
     },
     "url": "https://weeknumber.voltura.se/",
     "image": "weeknumber",
+    "sample": "week",
     "note": {
       "sv": "Lämna lite plats i veckan för en lugn stund.",
       "en": "Leave a little room this week for a quiet moment."
@@ -252,6 +259,7 @@
     },
     "url": "https://github.com/voltura/Monks-numbering-system",
     "image": "monks",
+    "sample": "monks",
     "note": {
       "sv": "Ibland är den finaste juldekorationen en man gjorde själv.",
       "en": "Sometimes the loveliest Christmas decoration is one you made yourself."
@@ -361,6 +369,7 @@
     },
     "url": "https://worlds.voltura.se/",
     "image": "worlds",
+    "sample": "worlds",
     "video": "/reveal/24.mp4",
     "note": {
       "sv": "God jul! Hoppas din julafton bjuder på värme och en stunds ro.",

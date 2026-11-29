@@ -1,0 +1,26 @@
+.folders-menu button::before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: .8em;
+  margin-inline-end: .4em;
+  background: currentColor;
+  clip-path: polygon(0 0, 38% 0, 50% 20%, 100% 20%, 100% 100%, 0 100%);
+}
+.folders-menu button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.folders-preview:not(:empty) {
+  display: grid;
+  gap: .3rem;
+  margin-top: .65rem;
+  padding: .65rem .8rem;
+  border-inline-start: 3px solid #977748;
+  background: #fff6e3;
+  color: #423529;
+  line-height: 1.4;
+  text-align: start;
+}
+.folders-preview strong {
+  font-size: .85rem;
+}

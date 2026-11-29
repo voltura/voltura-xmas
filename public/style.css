@@ -183,6 +183,52 @@ h2{font-size:clamp(1.8rem,6vw,3rem);line-height:1;margin:.4rem 2rem 1rem 0;color
 #reveal-media:empty{display:none}
 #reveal-media::after{content:"";position:absolute;inset:0;border:1px solid transparent;border-image:linear-gradient(120deg,var(--preview-green),transparent 27% 73%,var(--preview-red)) 1;pointer-events:none}
 #reveal-media img,#reveal-media video{width:100%;max-height:40dvh;aspect-ratio:16/9;object-fit:contain;display:block}
+.project-sample {
+  --sample-paper:#f8eed9;
+  --sample-edge:#a18c68;
+  --sample-ink:#352b24;
+  color:var(--sample-ink);
+  background:var(--sample-paper);
+  border:1px solid var(--sample-edge);
+  border-radius:5px;
+  padding:clamp(.65rem,2.5vw,1rem);
+  overflow-wrap:anywhere;
+}
+[data-light=night] .project-sample {
+  --sample-paper:#26343c;
+  --sample-edge:#928570;
+  --sample-ink:#f8eddb;
+}
+#reveal-media:not(:empty) + .project-sample {margin-top:.8rem}
+.sample-surface {border:1px solid var(--sample-edge);border-radius:4px}
+.sample-prompt {font-size:.95rem;line-height:1.4;margin:0 0 .65rem}
+.sample-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-top:.55rem}
+.sample-status {margin:.55rem 0 0;font-size:.87rem;line-height:1.35}
+.sample-status:empty {margin:0}
+.project-sample :where(button,input:not([type=range]),textarea) {
+  max-width:100%;
+  min-height:44px;
+  font:inherit;
+  color:var(--sample-ink);
+  background:var(--sample-paper);
+  border:1px solid var(--sample-edge);
+  border-radius:4px;
+  padding:.4rem .65rem;
+}
+.project-sample :where(input,textarea) {user-select:text;-webkit-user-select:text}
+.project-sample button:hover:not([aria-disabled=true]) {border-color:currentColor}
+.project-sample :is(button,input,textarea):focus-visible,#project-artwork summary:focus-visible {
+  outline:2px solid currentColor;
+  outline-offset:2px;
+}
+#project-artwork {font-size:.85rem;margin-top:.3rem}
+#project-artwork summary {width:fit-content;padding:.55rem 0;cursor:pointer;text-decoration:underline;text-underline-offset:.17em}
+.radio-face {
+  display:grid;justify-items:center;gap:.8rem;
+  padding:1rem;border-radius:4px;color:#faefd7;
+  background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 4px),#304b45;
+}
+.radio-face strong {font:italic 1.7rem/1.2 Georgia,serif}
 #reveal-note{color:#765038;font-family:Georgia,serif;font-style:italic}
 .project-link{display:inline-block;background:#722c2d;color:#fff4df;border-radius:5px;padding:.58rem .8rem;font-weight:600;text-decoration:none}
 .project-link:hover{filter:brightness(1.12)}

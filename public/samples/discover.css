@@ -1,0 +1,54 @@
+.places-map, .places-saved {
+  min-height: 7rem;
+  overflow: hidden;
+  border: 1px solid #a19879;
+  border-radius: .35rem;
+}
+.places-map {
+  position: relative;
+  isolation: isolate;
+  background:
+    repeating-linear-gradient(106deg, transparent 0 2.7rem, #fff6db 2.7rem 3.12rem, transparent 3.12rem 4.9rem),
+    repeating-linear-gradient(14deg, transparent 0 1.45rem, #fff6db 1.45rem 1.95rem, transparent 1.95rem 3rem),
+    repeating-linear-gradient(106deg, #dfcbb3 0 1.1rem, #e6d8bd 1.1rem 2rem, #d2d5b2 2rem 4.9rem);
+}
+.places-map::before {
+  content: '';
+  position: absolute;
+  inset: -60% 72% -30% -44%;
+  border-right: .9rem solid #80a5a7;
+  border-radius: 50%;
+  transform: rotate(22deg);
+}
+.places-pin {
+  position: absolute;
+  top: 24%; left: 54%; transform: translateX(-50%);
+  width: max-content; max-width: 90%; padding: .35rem .7rem;
+  border-radius: .25rem; background: #783f36; color: #fff8e6;
+  text-align: center; font-weight: 650; font-size: .87rem;
+  box-shadow: 0 2px 5px #49372536;
+}
+.places-pin::after {
+  content: '';
+  position: absolute; top: 100%; left: calc(50% - .4rem);
+  border: solid transparent; border-width: .68rem .4rem 0; border-top-color: #783f36;
+}
+.places-saved {
+  display: grid; align-content: center; gap: .15rem; padding: .6rem 1rem;
+  color: #463824; background: #f4edda; border-left: .3rem solid #748362;
+}
+.places-saved small { color: #556244; font-weight: 650; }
+.places-saved strong { font: 600 1.2rem/1.2 Georgia, serif; }
+.places-saved span { font-size: .86rem; }
+.places-map[hidden], .places-saved[hidden] { display: none; }
+.monks-sample { display: flex; align-items: center; gap: clamp(.55rem, 3vw, 1.3rem); flex-wrap: wrap; }
+.monks-paper {
+  flex: 0 0 5rem; margin: 0; padding: .35rem .25rem .45rem;
+  text-align: center; background: #eee1c5; color: #543327;
+  border: 1px solid #bda37a; border-radius: .25rem;
+}
+.monks-paper svg { display: block; width: 100%; height: 4.6rem; }
+.monks-paper figcaption { min-height: 1rem; font: .83rem/1.2 Georgia, serif; }
+.monks-controls { flex: 1 1 7.7rem; min-width: 0; }
+.monks-controls label { display: grid; gap: .35rem; }
+.monks-controls input { width: min(100%, 6.5rem); font-variant-numeric: tabular-nums; }

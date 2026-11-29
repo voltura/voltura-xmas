@@ -15,6 +15,7 @@ const text = {
     before: 'Första luckan öppnas den 1 december.',
     share: 'Dela julkalendern', shareLink: 'Länk till julkalendern', copy: 'Kopiera länk',
     copied: 'Länken kopierades.', copyHelp: 'Markera och kopiera länken ovan.', email: 'E-post',
+    artwork: 'Visa projektbild', playRadio: 'Spela julradion', stopRadio: 'Stoppa julradion',
   },
   en: {
     title: 'Christmas Calendar', month: 'December', night: 'Night', day: 'Day', cycle: 'Cycle', lighting: 'Lighting', music: 'Music on', off: 'Music off',
@@ -29,6 +30,7 @@ const text = {
     before: 'The first door opens on December 1.',
     share: 'Share calendar', shareLink: 'Calendar link', copy: 'Copy link',
     copied: 'Link copied.', copyHelp: 'Select and copy the link above.', email: 'Email',
+    artwork: 'View project image', playRadio: 'Play Christmas radio', stopRadio: 'Stop Christmas radio',
   },
 };
 const positions = [
@@ -39,6 +41,10 @@ const positions = [
 ];
 const mobileOrder = [2, 13, 15, 9, 19, 7, 1, 11, 24, 3, 8, 6, 4, 23, 14, 12, 22, 10, 5, 16, 18, 20, 17, 21];
 const revealBorders = ['fir', 'woodcut', 'holly'];
+const sampleModules = {
+  ord: 'first', clock: 'first', greeting: 'greeting', folders: 'folders',
+  places: 'discover', monks: 'discover', week: 'winter', worlds: 'winter',
+};
 const lightOptions = new Map([['night', 'on'], ['day', 'off'], ['cycle', 'cycle']]);
 const halfCycle = 15 * 60 * 1000;
 const doors = new Map();
@@ -266,6 +272,7 @@ function render() {
   for (const option of lightSelect.options) option.textContent = word[option.value];
   $('music').setAttribute('aria-pressed', String(musicOn));
   $('music-label').textContent = musicOn ? word.music : word.off;
+  renderRadioSample();
   $('lang').textContent = language === 'sv' ? 'EN' : 'SV';
   $('lang').setAttribute('lang', language === 'sv' ? 'en' : 'sv');
   $('lang').setAttribute('aria-label', word.switchLanguage);
@@ -351,6 +358,60 @@ async function refresh() {
   }
 }
 
+function renderRadioSample() {
+  const button = $('sample-radio-toggle');
+  if (!button) return;
+  button.textContent = musicOn ? t().stopRadio : t().playRadio;
+  $('sample-radio-status').textContent = feedback === 'radioError' ? t().radioError : '';
+}
+
+function mountRadio(root, signal) {
+  const face = document.createElement('div');
+  face.className = 'radio-face';
+  const station = document.createElement('strong');
+  station.textContent = 'Xmas Radio';
+  const button = document.createElement('button');
+  button.id = 'sample-radio-toggle';
+  button.type = 'button';
+  button.addEventListener('click', toggleMusic, { signal });
+  const status = document.createElement('p');
+  status.id = 'sample-radio-status';
+  status.className = 'sample-status';
+  status.setAttribute('role', 'status');
+  face.append(station, button);
+  root.append(face, status);
+  renderRadioSample();
+}
+
+async function mountSample(project, signal) {
+  const root = $('project-sample');
+  const artwork = $('project-artwork');
+  const media = $('reveal-media');
+  root.before(media);
+  root.replaceChildren();
+  root.hidden = true;
+  artwork.hidden = true;
+  artwork.open = false;
+  if (!project.sample) return;
+  try {
+    if (project.sample === 'radio') {
+      mountRadio(root, signal);
+    } else if (Object.hasOwn(sampleModules, project.sample)) {
+      const samples = await import('/samples/' + sampleModules[project.sample] + '.js');
+      if (signal.aborted) return;
+      samples[project.sample](root, language, signal);
+    } else return;
+    root.hidden = false;
+    if (!project.video) {
+      artwork.querySelector('summary').textContent = t().artwork;
+      artwork.append(media);
+      artwork.hidden = false;
+    }
+  } catch (error) {
+    console.error('Postcard sample unavailable', error);
+  }
+}
+
 async function presentation(project, day) {
   presentationRequest?.abort();
   const request = new AbortController();
@@ -368,6 +429,7 @@ async function presentation(project, day) {
   $('project-link').textContent = word.visit + ' ↗';
   $('project-link').href = urlFor(project);
   const media = $('reveal-media');
+  void mountSample(project, request.signal);
   const image = document.createElement('img');
   image.alt = project.title;
   image.src = project.thumbnail;
@@ -550,7 +612,7 @@ function removeMusicStartListeners() {
   document.removeEventListener('click', startRequestedMusic, true);
   document.removeEventListener('keydown', startRequestedMusic, true);
 }
-$('music').addEventListener('click', () => {
+function toggleMusic() {
   removeMusicStartListeners();
   if (feedback === 'radioError') feedback = '';
   musicOn = !musicOn;
@@ -558,7 +620,8 @@ $('music').addEventListener('click', () => {
   else music.suspend();
   updateOption('music', musicOn ? 'on' : 'off');
   render();
-});
+}
+$('music').addEventListener('click', toggleMusic);
 $('lang').addEventListener('click', () => {
   hideDoorTooltip();
   language = language === 'sv' ? 'en' : 'sv';
@@ -618,6 +681,7 @@ reveal.addEventListener('close', () => {
   const closing = active;
   active = null;
   $('reveal-media').replaceChildren();
+  $('project-sample').replaceChildren();
   if (closing) {
     const opener = closing.opener.hidden ? doors.get(closing.day).button : closing.opener;
     opener.focus({ preventScroll: true });
