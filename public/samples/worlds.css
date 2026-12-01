@@ -1,4 +1,11 @@
+#reveal[data-sample=worlds] .project-sample {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
 .worlds-window {
+  background: var(--sample-paper);
   overflow: hidden;
 }
 
