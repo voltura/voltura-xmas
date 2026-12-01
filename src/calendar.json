@@ -286,8 +286,8 @@
     "title": "Voltura Vault",
     "started": 2026,
     "description": {
-      "sv": "En lösenordshanterare med kryptering på din enhet och en server du själv driver.",
-      "en": "A password manager with encryption on your device and a server you run yourself."
+      "sv": "Hantera lösenord och lagra filer i samma valv. Innehållet krypteras på din enhet innan det synkas till en server du själv driver.",
+      "en": "Manage passwords and store files in the same vault. Vault contents are encrypted on your device before syncing to a server you run yourself."
     },
     "url": "https://voltura-vault.voltura.se/",
     "image": "vault",
