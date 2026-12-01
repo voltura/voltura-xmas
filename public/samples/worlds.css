@@ -96,7 +96,7 @@
   opacity: var(--worlds-night, 0);
 }
 
-.worlds-smoke {
+.worlds-effects {
   position: absolute;
   inset: 0;
   z-index: 1;

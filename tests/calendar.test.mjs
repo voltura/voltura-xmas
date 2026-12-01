@@ -56,7 +56,7 @@ test('portfolio links unlock every project and its media while regular calendar 
   }
   const clip = await fetch('/reveal/24.mp4?unlock=on');
   assert.equal(clip.status, 302);
-  assert.match(clip.headers.get('Location'), /swedish_christmas\.mp4\?v=0\.6\.14$/);
+  assert.match(clip.headers.get('Location'), /swedish_christmas\.mp4\?v=0\.6\.14-glints$/);
   assert.equal((await fetch('/reveal/24.mp4')).status, 403);
   const page = await (await fetch('/?night=on&music=off&language=en&unlock=on')).text();
   assert.match(page, /og:description" content="Open all 24 doors/);

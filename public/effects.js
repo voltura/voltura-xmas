@@ -1,4 +1,5 @@
 export const chimney = { x: .6535, y: .326 };
+const snowGlints = [[.16,.82],[.26,.91],[.35,.88],[.47,.84],[.57,.79],[.63,.92],[.68,.84],[.73,.86],[.81,.81],[.91,.9]];
 
 function glow(context, x, y, radius, color, alpha) {
   const radial = context.createRadialGradient(x, y, 0, x, y, radius);
@@ -38,6 +39,34 @@ export function drawChimneySmoke(context, x, y, scale, time, daylight) {
   context.restore();
 }
 
+export function drawSnowGlints(context, mapX, height, scale, time, daylight) {
+  for (const [i, [x, y]] of snowGlints.entries()) {
+    const strength = Math.max(0, Math.sin(time * (.94 + i * .041) + i * 3.7)) ** 6;
+    if (strength < .08) continue;
+    const size = Math.max(3, scale * .008) * (i % 3 === 0 ? 1.25 : 1);
+    const px = mapX(x);
+    const py = y * height;
+    const warm = Math.max(0, Math.min(1, (x - .4) / .4)) * (1 - daylight);
+    const halo = [187 + 68 * warm, 216 + 26 * warm, 255 - 64 * warm].map(Math.round).join(',');
+    glow(context, px, py, size * 1.65, halo, .7 * strength);
+    context.beginPath();
+    context.moveTo(px, py - size);
+    context.lineTo(px + size * .17, py - size * .17);
+    context.lineTo(px + size * .85, py);
+    context.lineTo(px + size * .17, py + size * .17);
+    context.lineTo(px, py + size);
+    context.lineTo(px - size * .17, py + size * .17);
+    context.lineTo(px - size * .85, py);
+    context.lineTo(px - size * .17, py - size * .17);
+    context.closePath();
+    context.strokeStyle = 'rgba(86,125,179,' + .58 * strength + ')';
+    context.lineWidth = Math.max(.7, size * .15);
+    context.stroke();
+    context.fillStyle = 'rgba(255,253,241,' + strength + ')';
+    context.fill();
+  }
+}
+
 export function weather(canvas, background, board, daylightLevel) {
   const context = canvas.getContext('2d');
   const snow = background.getContext('2d');
@@ -58,7 +87,6 @@ export function weather(canvas, background, board, daylightLevel) {
     [.835, .666, '255,87,52'], [.88, .686, '73,173,255'], [.922, .699, '255,71,43'],
     [.833, .738, '70,245,151'], [.881, .745, '255,83,49'],
   ];
-  const snowGlints = [[.16,.82],[.26,.91],[.35,.88],[.47,.84],[.57,.79],[.63,.92],[.68,.84],[.73,.86],[.81,.81],[.91,.9]];
   const sparks = [];
   let width = 1, height = 1, previous = 0;
   let snowWidth = 1, snowHeight = 1;
@@ -156,21 +184,6 @@ export function weather(canvas, background, board, daylightLevel) {
     context.arc(centerX, centerY, radius * .53, 0, Math.PI * 2);
     context.fill();
   }
-  function glint(x, y, size, strength) {
-    glow(context, x, y, size * 1.85, '255,230,166', strength * .65);
-    context.fillStyle = 'rgba(255,251,231,' + strength + ')';
-    context.beginPath();
-    context.moveTo(x, y - size);
-    context.lineTo(x + size * .19, y - size * .17);
-    context.lineTo(x + size * .77, y);
-    context.lineTo(x + size * .19, y + size * .17);
-    context.lineTo(x, y + size);
-    context.lineTo(x - size * .19, y + size * .17);
-    context.lineTo(x - size * .77, y);
-    context.lineTo(x - size * .19, y - size * .17);
-    context.closePath();
-    context.fill();
-  }
   function frame(ms) {
     const time = ms / 1000;
     const dt = Math.min(.06, time - previous);
@@ -182,12 +195,10 @@ export function weather(canvas, background, board, daylightLevel) {
       const cover = matchMedia('(max-width:700px)').matches ? Math.max(width, height * 1.777) : width;
       const offset = (width - cover) * .89;
       function mapX(x) { return x * cover + offset; }
-      drawChimneySmoke(context, mapX(chimney.x), height * chimney.y, Math.min(cover, height * 1.777), time, daylight);
+      const artworkScale = Math.min(cover, height * 1.777);
+      drawChimneySmoke(context, mapX(chimney.x), height * chimney.y, artworkScale, time, daylight);
       twinkleTree(mapX, cover, time);
-      for (const [i, [x, y]] of snowGlints.entries()) {
-        const strength = Math.pow(Math.max(0, Math.sin(time * (1.05 + i * .026) + i * 3.7)), 5);
-        if (strength > .1) glint(mapX(x), y * height, Math.max(4, Math.min(8, width * .006)) * (i % 3 === 0 ? 1.25 : 1), strength);
-      }
+      drawSnowGlints(context, mapX, height, artworkScale, time, daylight);
       for (let i = sparks.length - 1; i >= 0; i--) {
         const p = sparks[i];
         p.age += dt;

@@ -1,10 +1,10 @@
-import { chimney, drawChimneySmoke } from '../effects.js';
+import { chimney, drawChimneySmoke, drawSnowGlints } from '../effects.js';
 
 const mediaBase = 'https://worlds.voltura.se/assets/';
 const christmas = 'swedish_christmas';
 const sceneGroups = [
   ['', [
-    [christmas, 'Swedish Christmas', 'Svensk jul', '0.6.14'],
+    [christmas, 'Swedish Christmas', 'Svensk jul', '0.6.14-glints'],
     ['aurora', 'Aurora'],
     ['orbit', 'Orbit'],
     ['smoke', 'Smoke'],
@@ -56,7 +56,7 @@ export function worlds(root, language, signal) {
       </div>
       <div class="worlds-stage">
         <div class="worlds-landscape" role="img" aria-label="${print('En röd stuga och en julgran i snön', 'A red cottage and a Christmas tree in the snow')}">
-          <canvas class="worlds-smoke" width="640" height="360" aria-hidden="true"></canvas>
+          <canvas class="worlds-effects" width="640" height="360" aria-hidden="true"></canvas>
         </div>
         <div class="worlds-animation" hidden></div>
       </div>
@@ -75,15 +75,17 @@ export function worlds(root, language, signal) {
   const picker = root.querySelector('select');
   const slider = root.querySelector('input');
   const landscape = root.querySelector('.worlds-landscape');
-  const smoke = root.querySelector('.worlds-smoke');
-  const smokeContext = smoke.getContext('2d');
+  const effects = root.querySelector('.worlds-effects');
+  const context = effects.getContext('2d');
+  const { width, height } = effects;
+  const mapX = x => width * x;
   const animation = root.querySelector('.worlds-animation');
   const christmasControls = root.querySelector('.worlds-christmas');
   const light = root.querySelector('.worlds-light');
   const mode = root.querySelector('.worlds-mode');
   const status = root.querySelector('.worlds-status');
   let video;
-  let smokeFrame;
+  let effectsFrame;
   let playChristmas = false;
 
   for (const [group, entries] of sceneGroups) {
@@ -117,12 +119,13 @@ export function worlds(root, language, signal) {
     clip.remove();
   }
 
-  function animateSmoke(ms) {
-    const { width, height } = smoke;
-    smokeContext.clearRect(0, 0, width, height);
-    drawChimneySmoke(smokeContext, width * chimney.x, height * chimney.y, width,
-      ms / 1000, 1 - slider.valueAsNumber / 100);
-    smokeFrame = requestAnimationFrame(animateSmoke);
+  function animateLandscape(ms) {
+    const daylight = 1 - slider.valueAsNumber / 100;
+    const time = ms / 1000;
+    context.clearRect(0, 0, width, height);
+    drawChimneySmoke(context, mapX(chimney.x), height * chimney.y, width, time, daylight);
+    drawSnowGlints(context, mapX, height, width, time, daylight);
+    effectsFrame = requestAnimationFrame(animateLandscape);
   }
 
   function renderScene() {
@@ -130,7 +133,7 @@ export function worlds(root, language, signal) {
     const name = picker.selectedOptions[0].text;
     const isChristmas = id === christmas;
     const showLandscape = isChristmas && !playChristmas;
-    cancelAnimationFrame(smokeFrame);
+    cancelAnimationFrame(effectsFrame);
     stopVideo();
     animation.replaceChildren();
     status.textContent = '';
@@ -142,7 +145,7 @@ export function worlds(root, language, signal) {
       ? print('Spela animation', 'Play animation')
       : print('Visa dag och natt', 'Show day and night');
     if (showLandscape) {
-      if (smokeContext) smokeFrame = requestAnimationFrame(animateSmoke);
+      if (context) effectsFrame = requestAnimationFrame(animateLandscape);
       return;
     }
 
@@ -186,7 +189,7 @@ export function worlds(root, language, signal) {
     renderScene();
   }, { signal });
   signal.addEventListener('abort', () => {
-    cancelAnimationFrame(smokeFrame);
+    cancelAnimationFrame(effectsFrame);
     stopVideo();
   }, { once: true });
   updateLight();

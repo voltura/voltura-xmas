@@ -6,7 +6,7 @@ const finale = '2026-12-24';
 const encoder = new TextEncoder();
 const tokenLifetime = 12 * 60 * 60 * 1000;
 const canonicalSite = 'https://x-mas.voltura.se/';
-const christmasClip = 'https://worlds.voltura.se/assets/swedish_christmas.mp4?v=0.6.14';
+const christmasClip = 'https://worlds.voltura.se/assets/swedish_christmas.mp4?v=0.6.14-glints';
 const sharePreviews = {
   sv: {
     title: 'Voltura Julkalender',
