@@ -229,6 +229,8 @@ h2{font-size:clamp(1.8rem,6vw,3rem);line-height:1;margin:.4rem 2rem 1rem 0;color
 }
 .radio-face strong {font:italic 1.7rem/1.2 Georgia,serif}
 #reveal-note{color:#765038;font-family:Georgia,serif;font-style:italic}
+.project-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1rem}
+#project-demo{padding:.58rem 0;color:inherit;text-underline-offset:.18em}
 .project-link{display:inline-block;background:#722c2d;color:#fff4df;border-radius:5px;padding:.58rem .8rem;font-weight:600;text-decoration:none}
 .project-link:hover{filter:brightness(1.12)}
 [data-light=night] #reveal{--paper-art:var(--paper-night);--preview-line:#9b8060;--preview-red:#b77a6a;--preview-green:#819475;background-color:#202b3d;color:#f8eddf;border-color:#826b56}

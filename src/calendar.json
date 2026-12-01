@@ -176,12 +176,13 @@
     "title": "Voltura Reel Player",
     "started": 2026,
     "description": {
-      "sv": "Spela Facebook Reels i helskärm och titta närmare på detaljer.",
-      "en": "Play Facebook Reels fullscreen and take a closer look at details."
+      "sv": "Se Facebook Reels och Stories samt YouTube-videor och Shorts i helskärm i Chrome på datorn. Stega genom videon, loopa ett avsnitt, ändra hastighet, zooma eller spara en bildruta. Aktivera YouTube i tillägget.",
+      "en": "Watch Facebook Reels and Stories, plus YouTube videos and Shorts, fullscreen in desktop Chrome. Step through a video, loop a section, change speed, zoom in or save a frame. Enable YouTube in the extension."
     },
     "url": "https://reels.voltura.se/",
     "image": "reels",
     "video": "https://reels.voltura.se/media/voltura-reel-player.mp4",
+    "demoUrl": "https://www.youtube.com/watch?v=Sn1_uvL8dU0",
     "note": {
       "sv": "Ikväll passar det fint att baka lussekatter till morgondagen.",
       "en": "Tonight is a good time to bake saffron buns for tomorrow."
