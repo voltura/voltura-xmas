@@ -64,15 +64,19 @@
   <dialog id="reveal" aria-labelledby="reveal-title">
     <button id="close" class="close" type="button" aria-label="Stäng">×</button>
     <div class="reveal-inner">
-      <p id="reveal-date" class="reveal-date"></p>
-      <h2 id="reveal-title"></h2>
-      <p class="reveal-start"><span id="reveal-start-label"></span><time id="reveal-start-year"></time></p>
+      <div id="reveal-heading">
+        <p id="reveal-date" class="reveal-date"></p>
+        <h2 id="reveal-title"></h2>
+        <p class="reveal-start"><span id="reveal-start-label"></span><time id="reveal-start-year"></time></p>
+      </div>
       <div id="reveal-media"></div>
       <div id="project-sample" class="project-sample" hidden></div>
-      <details id="project-artwork" hidden><summary></summary></details>
-      <p id="reveal-note"></p>
-      <p id="reveal-description"></p>
-      <a id="project-link" class="project-link" target="_blank" rel="noopener"></a>
+      <div id="reveal-details">
+        <details id="project-artwork" hidden><summary></summary></details>
+        <p id="reveal-note"></p>
+        <p id="reveal-description"></p>
+        <a id="project-link" class="project-link" target="_blank" rel="noopener"></a>
+      </div>
     </div>
   </dialog>
   <dialog id="share-dialog" aria-labelledby="share-title">

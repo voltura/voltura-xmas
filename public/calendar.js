@@ -418,6 +418,16 @@ async function presentation(project, day) {
   presentationRequest = request;
   const stillShowing = () => presentationRequest === request && reveal.open;
   const word = t();
+  const details = $('reveal-details');
+  const artwork = $('project-artwork');
+  reveal.dataset.sample = project.sample ?? '';
+  if (project.sample === 'greeting') {
+    $('reveal-heading').append(details);
+    details.append(artwork);
+  } else {
+    $('project-sample').after(details);
+    details.prepend(artwork);
+  }
   $('reveal-date').textContent = dateLabel(day) + (day === 24 ? ' · ' + word.merry : '');
   $('reveal-title').textContent = project.title;
   const year = project.born ?? project.started;
