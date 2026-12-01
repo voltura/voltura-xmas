@@ -68,8 +68,8 @@
     "title": "Voltura Places",
     "started": 2026,
     "description": {
-      "sv": "Spara platser och hitta tillbaka, även offline.",
-      "en": "Save places and find your way back, even offline."
+      "sv": "Spara platser och rutter, även offline. Lägg till foton på platser.",
+      "en": "Save places and routes, even offline. Add photos to places."
     },
     "url": "https://voltura.se/places/",
     "image": "places",
