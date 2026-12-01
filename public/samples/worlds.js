@@ -38,6 +38,8 @@ const scenes = sceneGroups.flatMap(([, entries]) => entries);
 export function worlds(root, language, signal) {
   const swedish = language === 'sv';
   const print = (sv, en) => swedish ? sv : en;
+  const previous = print('Föregående scen', 'Previous scene');
+  const next = print('Nästa scen', 'Next scene');
   root.innerHTML = `
     <div class="sample-surface worlds-window">
       <div class="worlds-browse">
@@ -46,8 +48,8 @@ export function worlds(root, language, signal) {
           <select></select>
         </label>
         <div class="worlds-navigation">
-          <button type="button" class="worlds-previous">${print('Föregående', 'Previous')}</button>
-          <button type="button" class="worlds-next">${print('Nästa', 'Next')}</button>
+          <button type="button" class="worlds-previous" aria-label="${previous}" title="${previous}">&lt;</button>
+          <button type="button" class="worlds-next" aria-label="${next}" title="${next}">&gt;</button>
         </div>
       </div>
       <div class="worlds-stage">
@@ -74,7 +76,6 @@ export function worlds(root, language, signal) {
   const light = root.querySelector('.worlds-light');
   const mode = root.querySelector('.worlds-mode');
   const status = root.querySelector('.worlds-status');
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let video;
   let playChristmas = false;
 
@@ -130,13 +131,13 @@ export function worlds(root, language, signal) {
     video = clip;
     const suffix = '?v=' + version;
     clip.poster = mediaBase + id + '.jpg' + suffix;
-    clip.src = mediaBase + id + '.mp4' + suffix;
     clip.setAttribute('aria-label', name);
     clip.controls = true;
+    clip.defaultMuted = true;
     clip.muted = true;
     clip.playsInline = true;
     clip.loop = true;
-    clip.preload = 'none';
+    clip.autoplay = true;
     clip.addEventListener('error', () => {
       if (video !== clip) return;
       const image = new Image();
@@ -146,13 +147,14 @@ export function worlds(root, language, signal) {
       animation.append(image);
       status.textContent = print('Animationen kunde inte spelas.', 'The animation could not play.');
     }, { once: true });
+    clip.src = mediaBase + id + '.mp4' + suffix;
     animation.append(clip);
-    if (!reduceMotion.matches || isChristmas) void clip.play().catch(() => {});
+    void clip.play().catch(() => {});
   }
 
   function chooseScene(index) {
     picker.selectedIndex = (index + scenes.length) % scenes.length;
-    playChristmas = false;
+    playChristmas = picker.value === christmas;
     renderScene();
   }
 

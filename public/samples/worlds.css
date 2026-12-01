@@ -13,7 +13,7 @@
 .worlds-picker {
   position: relative;
   display: grid;
-  flex: 1 1 13rem;
+  flex: 1 1 11rem;
   min-width: 0;
   gap: .3rem;
   font-size: .9rem;
@@ -55,12 +55,19 @@
 
 .worlds-navigation {
   display: flex;
-  flex: 1 0 auto;
+  flex: none;
   gap: .35rem;
+  margin-inline-start: auto;
 }
 
 .worlds-navigation button {
-  flex: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.4rem;
+  line-height: 1;
 }
 
 .worlds-stage {
