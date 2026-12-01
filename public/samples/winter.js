@@ -30,32 +30,3 @@ export function week(root, language, signal) {
   picker.addEventListener('input', update, { signal });
   update();
 }
-
-export function worlds(root, language, signal) {
-  const swedish = language === 'sv';
-  root.innerHTML = `
-    <div class="sample-surface worlds-window">
-      <div class="worlds-landscape" role="img" aria-label="${swedish ? 'En röd stuga och en julgran i snön' : 'A red cottage and a Christmas tree in the snow'}"></div>
-      <label class="worlds-light">
-        <span>${swedish ? 'Låt kvällen falla' : 'Let evening fall'}</span>
-        <input type="range" min="0" max="100" value="0">
-        <span class="worlds-endpoints" aria-hidden="true">
-          <span>${swedish ? 'Dag' : 'Day'}</span><span>${swedish ? 'Natt' : 'Night'}</span>
-        </span>
-      </label>
-    </div>`;
-  const slider = root.querySelector('input');
-  const scene = root.querySelector('.worlds-landscape');
-
-  function update() {
-    const night = slider.valueAsNumber;
-    scene.style.setProperty('--worlds-night', night / 100);
-    const description = night === 0 ? (swedish ? 'Dag' : 'Daylight')
-      : night === 100 ? (swedish ? 'Natt' : 'Night')
-      : (swedish ? night + ' procent mot natt' : night + '% toward night');
-    slider.setAttribute('aria-valuetext', description);
-  }
-
-  slider.addEventListener('input', update, { signal });
-  update();
-}

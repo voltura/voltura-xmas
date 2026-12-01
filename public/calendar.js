@@ -43,7 +43,7 @@ const mobileOrder = [2, 13, 15, 9, 19, 7, 1, 11, 24, 3, 8, 6, 4, 23, 14, 12, 22,
 const revealBorders = ['fir', 'woodcut', 'holly'];
 const sampleModules = {
   ord: 'first', clock: 'first', greeting: 'greeting', folders: 'folders',
-  places: 'discover', monks: 'discover', week: 'winter', worlds: 'winter',
+  places: 'discover', monks: 'discover', week: 'winter', worlds: 'worlds',
 };
 const lightOptions = new Map([['night', 'on'], ['day', 'off'], ['cycle', 'cycle']]);
 const halfCycle = 15 * 60 * 1000;
@@ -402,7 +402,7 @@ async function mountSample(project, signal) {
       samples[project.sample](root, language, signal);
     } else return;
     root.hidden = false;
-    if (!project.video) {
+    if (!project.video && project.sample !== 'worlds') {
       artwork.querySelector('summary').textContent = t().artwork;
       artwork.append(media);
       artwork.hidden = false;
@@ -448,6 +448,11 @@ async function presentation(project, day) {
   }
   const media = $('reveal-media');
   void mountSample(project, request.signal);
+  if (project.sample === 'worlds') {
+    stopClip();
+    media.replaceChildren();
+    return;
+  }
   const image = document.createElement('img');
   image.alt = project.title;
   image.src = project.thumbnail;
