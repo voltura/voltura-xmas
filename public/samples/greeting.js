@@ -15,8 +15,8 @@ function greetingRuns(source) {
 
 const backgrounds = [
   { id: 'woodcut', src: '/assets/reveal-woodcut-day.jpg', sv: 'Träsnitt', en: 'Woodcut' },
-  { id: 'calendar-day', src: '/assets/day.jpg', sv: 'Vinterdag', en: 'Winter day' },
-  { id: 'calendar-night', src: '/assets/night.jpg', sv: 'Vinternatt', en: 'Winter night' },
+  { id: 'calendar-day', src: '/assets/day.jpg?v=0.6.14', sv: 'Vinterdag', en: 'Winter day' },
+  { id: 'calendar-night', src: '/assets/night.jpg?v=0.6.14', sv: 'Vinternatt', en: 'Winter night' },
 ];
 
 async function loadArtwork(src) {

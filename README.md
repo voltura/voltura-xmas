@@ -6,6 +6,8 @@ A Swedish Christmas calendar with 24 doors, each revealing a different Voltura p
 
 Share links accept `language=sv|en`, `night=on|off|cycle`, and `music=on|off`. The lighting cycle fades from night to daylight over 15 minutes and back over the next 15 minutes. It pauses while the tab is hidden. The browser may require an interaction before starting music.
 
+Add `unlock=on` to share all 24 doors as an interactive portfolio. [Open the English portfolio](https://x-mas.voltura.se/?night=on&music=off&language=en&unlock=on).
+
 ## Local development
 
 With Node.js 22 or later, run `npm run dev` and open `http://127.0.0.1:4173/`. Run `npm test` to build and check the Worker. The project schedule lives in `src/calendar.json`. A hosted deployment uses the `CALENDAR_SIGNING_KEY` environment secret to sign temporary early-access tokens. The local preview generates its own key.

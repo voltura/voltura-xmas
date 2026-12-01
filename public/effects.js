@@ -1,3 +1,43 @@
+export const chimney = { x: .6535, y: .326 };
+
+function glow(context, x, y, radius, color, alpha) {
+  const radial = context.createRadialGradient(x, y, 0, x, y, radius);
+  radial.addColorStop(0, 'rgba(' + color + ',' + alpha + ')');
+  radial.addColorStop(1, 'rgba(' + color + ',0)');
+  context.fillStyle = radial;
+  context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+}
+
+export function drawChimneySmoke(context, x, y, scale, time, daylight) {
+  if (scale <= 0) return;
+  const color = [201 + 46 * daylight, 217 + 21 * daylight, 239 - 19 * daylight].map(Math.round).join(',');
+  context.save();
+  context.beginPath();
+  context.rect(x - scale * .025, y - scale * .13, scale * .11, scale * .13);
+  context.clip();
+
+  // Send a continuous stream of small wisps from the rim into the larger puffs.
+  for (let wisp = 0; wisp < 5; wisp++) {
+    const age = (time / 1.8 + wisp / 5) % 1;
+    const centerX = x + scale * age * (.007 + .002 * Math.sin(time * 2 + wisp));
+    const centerY = y - scale * .021 * age;
+    const spread = scale * (.0025 + age * .004);
+    const opacity = (.3 + .08 * daylight) * (1 - age);
+    glow(context, centerX, centerY, spread, color, opacity);
+  }
+  for (let puff = 0; puff < 9; puff++) {
+    const age = (time / 9 + puff / 9) % 1;
+    const centerX = x + scale * (.04 * age + Math.sin(age * 8 - time * .58) * .007 * age);
+    const centerY = y - scale * (.08 * age + .014 * age ** 2);
+    const spread = scale * (.004 + age * .012);
+    const opacity = (.25 + .07 * daylight) * Math.sin(Math.PI * age) * (1 - age * .46);
+    glow(context, centerX, centerY, spread, color, opacity);
+    glow(context, centerX - spread * .52, centerY + spread * .37, spread * .72, color, opacity * .6);
+    glow(context, centerX + spread * .43, centerY - spread * .48, spread * .85, color, opacity * .54);
+  }
+  context.restore();
+}
+
 export function weather(canvas, background, board, daylightLevel) {
   const context = canvas.getContext('2d');
   const snow = background.getContext('2d');
@@ -98,13 +138,6 @@ export function weather(canvas, background, board, daylightLevel) {
     }
     snow.globalAlpha = 1;
   }
-  function glow(x, y, radius, color, alpha) {
-    const radial = context.createRadialGradient(x, y, 0, x, y, radius);
-    radial.addColorStop(0, 'rgba(' + color + ',' + alpha + ')');
-    radial.addColorStop(1, 'rgba(' + color + ',0)');
-    context.fillStyle = radial;
-    context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-  }
   function twinkleTree(mapX, cover, time) {
     const interval = 1.65;
     const slot = Math.floor(time / interval);
@@ -116,28 +149,15 @@ export function weather(canvas, background, board, daylightLevel) {
     const radius = Math.max(2.4, cover * .0038);
     const centerX = mapX(x);
     const centerY = y * height;
-    glow(centerX, centerY, radius * 2, color, .82 * pulse);
-    glow(centerX, centerY, radius * 1.35, '255,251,231', pulse);
+    glow(context, centerX, centerY, radius * 2, color, .82 * pulse);
+    glow(context, centerX, centerY, radius * 1.35, '255,251,231', pulse);
     context.fillStyle = 'rgba(255,253,241,' + .88 * pulse + ')';
     context.beginPath();
     context.arc(centerX, centerY, radius * .53, 0, Math.PI * 2);
     context.fill();
   }
-  function chimneySmoke(x, y, scale, time, daylight) {
-    const color = [201 + 46 * daylight, 217 + 21 * daylight, 239 - 19 * daylight].map(Math.round).join(',');
-    for (let puff = 0; puff < 9; puff++) {
-      const age = (time / 9 + puff / 9) % 1;
-      const centerX = x + scale * (.04 * age + Math.sin(age * 8 - time * .58) * .007 * age);
-      const centerY = y - scale * (.08 * age + .014 * age ** 2);
-      const spread = scale * (.004 + age * .012);
-      const opacity = (.25 + .07 * daylight) * Math.sin(Math.PI * age) * (1 - age * .46);
-      glow(centerX, centerY, spread, color, opacity);
-      glow(centerX - spread * .52, centerY + spread * .37, spread * .72, color, opacity * .6);
-      glow(centerX + spread * .43, centerY - spread * .48, spread * .85, color, opacity * .54);
-    }
-  }
   function glint(x, y, size, strength) {
-    glow(x, y, size * 1.85, '255,230,166', strength * .65);
+    glow(context, x, y, size * 1.85, '255,230,166', strength * .65);
     context.fillStyle = 'rgba(255,251,231,' + strength + ')';
     context.beginPath();
     context.moveTo(x, y - size);
@@ -162,7 +182,7 @@ export function weather(canvas, background, board, daylightLevel) {
       const cover = matchMedia('(max-width:700px)').matches ? Math.max(width, height * 1.777) : width;
       const offset = (width - cover) * .89;
       function mapX(x) { return x * cover + offset; }
-      chimneySmoke(mapX(.652), height * .327, Math.min(cover, height * 1.777), time, daylight);
+      drawChimneySmoke(context, mapX(chimney.x), height * chimney.y, Math.min(cover, height * 1.777), time, daylight);
       twinkleTree(mapX, cover, time);
       for (const [i, [x, y]] of snowGlints.entries()) {
         const strength = Math.pow(Math.max(0, Math.sin(time * (1.05 + i * .026) + i * 3.7)), 5);
@@ -173,7 +193,7 @@ export function weather(canvas, background, board, daylightLevel) {
         p.age += dt;
         if (p.age >= p.life) { sparks.splice(i, 1); continue; }
         const fade = 1 - p.age / p.life;
-        glow(p.x + p.dx * p.age, p.y + p.dy * p.age + 35 * p.age ** 2, 2 + 3 * fade, p.color, fade);
+        glow(context, p.x + p.dx * p.age, p.y + p.dy * p.age + 35 * p.age ** 2, 2 + 3 * fade, p.color, fade);
       }
       drawSnow(dt, time, daylight);
     }

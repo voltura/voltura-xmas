@@ -36,6 +36,35 @@ test('availability follows Stockholm midnight through Christmas Eve', () => {
   assert.equal(available('2027-01-01T00:00:00Z'), 24);
 });
 
+test('portfolio links unlock every project and its media while regular calendar links stay gated', async () => {
+  const handler = createHandler(() => at('2026-11-30T22:59:59Z'));
+  const fetch = route => handler(new Request(origin + route), {});
+  const daily = await (await fetch('/api/calendar')).json();
+  const portfolio = await (await fetch('/api/calendar?unlock=on')).json();
+  assert.equal(daily.available, 0);
+  assert.equal(daily.unlocked, false);
+  assert.equal(portfolio.unlocked, true);
+  assert.equal((await fetch('/api/door/24?unlock=off')).status, 403);
+  for (let day = 1; day <= 24; day++) {
+    const door = await fetch('/api/door/' + day + '?unlock=on');
+    assert.equal(door.status, 200);
+    const project = await door.json();
+    const artwork = await fetch(project.image + '?unlock=on');
+    assert.equal(artwork.status, 200);
+    assert.match(artwork.headers.get('Cache-Control'), /no-store/);
+    assert.equal((await fetch(project.image)).status, 403);
+  }
+  const clip = await fetch('/reveal/24.mp4?unlock=on');
+  assert.equal(clip.status, 302);
+  assert.match(clip.headers.get('Location'), /swedish_christmas\.mp4\?v=0\.6\.14$/);
+  assert.equal((await fetch('/reveal/24.mp4')).status, 403);
+  const page = await (await fetch('/?night=on&music=off&language=en&unlock=on')).text();
+  assert.match(page, /og:description" content="Open all 24 doors/);
+  assert.match(page, /og:url" content="[^"]+&amp;language=en&amp;unlock=on"/);
+  const calendar = await (await fetch('/?language=en')).text();
+  assert.match(calendar, /og:description" content="Open a new door every day/);
+});
+
 test('the bell unlocks all projects for its signed, expiring session', async () => {
   let clock = at('2026-11-14T14:00:00Z');
   const handler = createHandler(() => clock);

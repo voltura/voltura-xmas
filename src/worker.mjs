@@ -6,11 +6,13 @@ const finale = '2026-12-24';
 const encoder = new TextEncoder();
 const tokenLifetime = 12 * 60 * 60 * 1000;
 const canonicalSite = 'https://x-mas.voltura.se/';
+const christmasClip = 'https://worlds.voltura.se/assets/swedish_christmas.mp4?v=0.6.14';
 const sharePreviews = {
   sv: {
     title: 'Voltura Julkalender',
     heading: 'Julkalender',
     description: 'Öppna en ny lucka varje dag fram till julafton. Bakom varje lucka finns ett Voltura-projekt.',
+    portfolioDescription: 'Öppna alla 24 luckor och upptäck Volturas projekt i en interaktiv julkalender.',
     locale: 'sv_SE',
     imageAlt: 'Voltura Julkalender med ett rött hus, snö och en upplyst julgran.',
   },
@@ -18,6 +20,7 @@ const sharePreviews = {
     title: 'Voltura Christmas Calendar',
     heading: 'Christmas Calendar',
     description: 'Open a new door every day through Christmas Eve and discover a different Voltura project.',
+    portfolioDescription: 'Open all 24 doors and explore Voltura’s projects in an interactive Christmas calendar.',
     locale: 'en_GB',
     imageAlt: 'Voltura Christmas Calendar with a red Swedish cottage, snow, and a lit Christmas tree.',
   },
@@ -58,10 +61,12 @@ export function createHandler(clock = Date.now) {
   return async (request, env) => {
     const url = new URL(request.url);
     const path = url.pathname;
+    const unlockedFromLink = url.searchParams.get('unlock') === 'on';
     const now = clock();
     if (path === '/api/calendar') {
       const { date, available, remaining, note } = calendarDate(now);
-      const unlocked = await validToken(env.CALENDAR_SIGNING_KEY, request.headers.get('Authorization'), now);
+      const unlocked = unlockedFromLink ||
+        await validToken(env.CALENDAR_SIGNING_KEY, request.headers.get('Authorization'), now);
       return json({ date, available, remaining, note, unlocked });
     }
     if (path === '/api/bell') {
@@ -77,12 +82,13 @@ export function createHandler(clock = Date.now) {
       const day = Number((door ?? media)[1]);
       const project = calendar[day - 1];
       if (!project) return json({ error: 'not-found' }, 404);
-      const unlocked = day <= calendarDate(now).available ||
+      const unlocked = unlockedFromLink || day <= calendarDate(now).available ||
         await validToken(env.CALENDAR_SIGNING_KEY, request.headers.get('Authorization'), now);
       if (!unlocked) return json({ error: 'locked' }, 403);
       if (media?.[2] === 'webp') return asset('/assets/' + project.image + '.webp', true);
       if (media?.[2] === 'mp4') {
-        return day === 24 ? asset('/assets/christmas.mp4', true) : json({ error: 'not-found' }, 404);
+        if (day !== 24) return json({ error: 'not-found' }, 404);
+        return new Response(null, { status: 302, headers: { Location: christmasClip, 'Cache-Control': 'private, no-store' } });
       }
       const { image, ...details } = project;
       return json({ ...details, image: '/reveal/' + day + '.webp' });
@@ -92,15 +98,21 @@ export function createHandler(clock = Date.now) {
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'method' }, 405);
     const head = request.method === 'HEAD';
-    if (path === '/' || path === '/index.html') return calendarPage(url.searchParams.get('language'), head);
+    if (path === '/' || path === '/index.html') return calendarPage(url.searchParams.get('language'), unlockedFromLink, head);
     return asset(path === '/favicon.ico' ? '/assets/favicon.ico' : path, false, head);
   };
 }
 
-function calendarPage(requestedLanguage, head) {
+function calendarPage(requestedLanguage, unlockedFromLink, head) {
   const language = requestedLanguage === 'en' ? 'en' : 'sv';
-  const { title, heading, description, locale, imageAlt } = sharePreviews[language];
-  const canonical = language === 'en' ? canonicalSite + '?language=en' : canonicalSite;
+  const preview = sharePreviews[language];
+  const { title, heading, locale, imageAlt } = preview;
+  const description = unlockedFromLink ? preview.portfolioDescription : preview.description;
+  const localizedUrl = lang => canonicalSite + (unlockedFromLink
+    ? '?night=on&amp;music=off&amp;language=' + lang + '&amp;unlock=on'
+    : '?language=' + lang);
+  const defaultUrl = unlockedFromLink ? localizedUrl('sv') : canonicalSite;
+  const canonical = language === 'en' ? localizedUrl('en') : defaultUrl;
   const image = canonicalSite + 'assets/social-' + language + '.jpg';
   const html = new TextDecoder().decode(Uint8Array.from(atob(files['/index.html']), c => c.charCodeAt(0)))
     .replace('<html lang="sv"', '<html lang="' + language + '"')
@@ -109,9 +121,9 @@ function calendarPage(requestedLanguage, head) {
     .replace(/(<meta name="description" content=")[^"]*"/, '$1' + description + '"')
     .replace('<!-- social-preview -->', `
   <link rel="canonical" href="${canonical}">
-  <link rel="alternate" hreflang="sv" href="${canonicalSite}?language=sv">
-  <link rel="alternate" hreflang="en" href="${canonicalSite}?language=en">
-  <link rel="alternate" hreflang="x-default" href="${canonicalSite}">
+  <link rel="alternate" hreflang="sv" href="${localizedUrl('sv')}">
+  <link rel="alternate" hreflang="en" href="${localizedUrl('en')}">
+  <link rel="alternate" hreflang="x-default" href="${defaultUrl}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Voltura">
   <meta property="og:locale" content="${locale}">

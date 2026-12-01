@@ -6,6 +6,7 @@ const text = {
     title: 'Julkalender', month: 'december', night: 'Natt', day: 'Dag', cycle: 'Dygn', lighting: 'Ljusläge', music: 'Musik på', off: 'Musik av',
     radioError: 'Julradion går inte att spela just nu. Försök igen.',
     countdown: n => n === 0 ? 'God jul!' : n === 1 ? '1 dag kvar till julafton' : n + ' dagar kvar till julafton',
+    portfolio: 'Alla 24 luckor är upplåsta.',
     door: n => 'Lucka ' + n, locked: n => 'Öppnas ' + n + ' december', ready: 'Redo att öppnas', shut: n => 'Stäng lucka ' + n,
     opensIn: n => n === 1 ? 'Öppnas i morgon' : 'Öppnas om ' + n + ' dagar',
     bell: 'Julbjällra', found: 'Du hittade den hemliga julbjällran! Nu kan du öppna alla 24 luckor.',
@@ -21,6 +22,7 @@ const text = {
     title: 'Christmas Calendar', month: 'December', night: 'Night', day: 'Day', cycle: 'Cycle', lighting: 'Lighting', music: 'Music on', off: 'Music off',
     radioError: 'Xmas radio is unavailable right now. Try again.',
     countdown: n => n === 0 ? 'Merry Christmas!' : n === 1 ? '1 day until Christmas Eve' : n + ' days until Christmas Eve',
+    portfolio: 'All 24 doors are unlocked.',
     door: n => 'Door ' + n, locked: n => 'Opens December ' + n, ready: 'Ready to open', shut: n => 'Close door ' + n,
     opensIn: n => n === 1 ? 'Opens tomorrow' : 'Opens in ' + n + ' days',
     bell: 'Christmas bell', found: 'You found the hidden Christmas bell! All 24 doors are now yours to open.',
@@ -70,6 +72,8 @@ const local = 'localStorage';
 const session = 'sessionStorage';
 const key = 'julkalender-2026-';
 const initialOptions = new URLSearchParams(location.search);
+const unlockedFromLink = initialOptions.get('unlock') === 'on';
+const progressKey = key + (unlockedFromLink ? 'portfolio-' : '');
 const requestedLanguage = initialOptions.get('language');
 let language = Object.hasOwn(text, requestedLanguage)
   ? requestedLanguage
@@ -82,16 +86,16 @@ let daylight = 0;
 let cycleElapsed = 0;
 let cycleResumedAt = null;
 let cycleTimer;
-let token = read(session, key + 'bell', '');
-let state = { available: 0, remaining: null, unlocked: false };
+let token = unlockedFromLink ? '' : read(session, key + 'bell', '');
+let state = { available: 0, remaining: null, unlocked: unlockedFromLink };
 const daySet = (store, name) => {
-  const days = read(store, key + name, []);
+  const days = read(store, progressKey + name, []);
   return new Set(Array.isArray(days) ? days.filter(n => Number.isInteger(n) && n >= 1 && n <= 24) : []);
 };
 const opened = daySet(local, 'opened');
 function syncOpenedDoors() {
   for (const day of doors.keys()) {
-    const saved = read(local, key + 'opened-' + day, null);
+    const saved = read(local, progressKey + 'opened-' + day, null);
     if (saved === true) opened.add(day);
     else if (saved === false) opened.delete(day);
   }
@@ -99,16 +103,16 @@ function syncOpenedDoors() {
 function setOpened(day, isOpened) {
   if (isOpened) opened.add(day);
   else opened.delete(day);
-  save(local, key + 'opened-' + day, isOpened);
+  save(local, progressKey + 'opened-' + day, isOpened);
 }
 const early = daySet(session, 'early');
 function promoteEarlyDoors() {
   for (const day of early) {
     if (day > state.available) continue;
-    if (read(local, key + 'opened-' + day, null) === null) setOpened(day, true);
+    if (read(local, progressKey + 'opened-' + day, null) === null) setOpened(day, true);
     early.delete(day);
   }
-  save(session, key + 'early', [...early]);
+  save(session, progressKey + 'early', [...early]);
 }
 let active = null;
 let busy = false;
@@ -123,7 +127,6 @@ let sharing = false;
 const t = () => text[language];
 const isAvailable = day => day <= state.available || state.unlocked;
 const isOpen = day => isAvailable(day) && (opened.has(day) || early.has(day));
-const auth = () => token ? { Authorization: 'Bearer ' + token } : {};
 const dateLabel = day => language === 'sv' ? day + ' december' : 'December ' + day;
 const urlFor = project => project.urlByLanguage?.[language] ?? project.url;
 function waitLabel(day) {
@@ -135,6 +138,13 @@ function updateOption(option, value) {
   const url = new URL(location.href);
   url.searchParams.set(option, value);
   history.replaceState(history.state, '', url);
+}
+
+function fetchCalendarResource(path, signal) {
+  const url = new URL(path, location.origin);
+  if (unlockedFromLink) url.searchParams.set('unlock', 'on');
+  const headers = token ? { Authorization: 'Bearer ' + token } : {};
+  return fetch(url, { headers, signal });
 }
 
 function updateDaylight() {
@@ -264,7 +274,8 @@ function render() {
   brand.href = home.href;
   $('title').textContent = word.title;
   $('month').textContent = word.month.toUpperCase();
-  $('countdown').textContent = state.remaining === null ? '' : word.countdown(state.remaining);
+  $('countdown').textContent = unlockedFromLink ? word.portfolio
+    : state.remaining === null ? '' : word.countdown(state.remaining);
   $('day-note').textContent = state.note?.[language] ?? word.before;
   const lightSelect = $('light');
   lightSelect.value = light;
@@ -325,10 +336,10 @@ function render() {
 
 async function loadProject(day) {
   if (projectImages.has(day)) return projectImages.get(day);
-  const request = await fetch('/api/door/' + day, { headers: auth() });
+  const request = await fetchCalendarResource('/api/door/' + day);
   if (!request.ok) throw new Error('Door unavailable');
   const project = await request.json();
-  const artwork = await fetch(project.image, { headers: auth() });
+  const artwork = await fetchCalendarResource(project.image);
   if (!artwork.ok) throw new Error('Artwork unavailable');
   project.thumbnail = URL.createObjectURL(await artwork.blob());
   projectImages.set(day, project);
@@ -338,7 +349,7 @@ async function loadProject(day) {
 async function refresh() {
   try {
     const requestedToken = token;
-    const response = await fetch('/api/calendar', { headers: auth() });
+    const response = await fetchCalendarResource('/api/calendar');
     if (!response.ok) throw new Error('Calendar unavailable');
     const updated = await response.json();
     if (requestedToken !== token) return;
@@ -471,7 +482,7 @@ async function presentation(project, day) {
   let videoUrl = project.video;
   if (videoUrl.startsWith('/')) {
     try {
-      const response = await fetch(videoUrl, { headers: auth(), signal: request.signal });
+      const response = await fetchCalendarResource(videoUrl, request.signal);
       if (!response.ok) throw new Error('Preview unavailable');
       videoUrl = URL.createObjectURL(await response.blob());
     } catch {
@@ -514,7 +525,7 @@ async function closeDoor(day) {
   door.classList.remove('open');
   if (day <= state.available) setOpened(day, false);
   early.delete(day);
-  save(session, key + 'early', [...early]);
+  save(session, progressKey + 'early', [...early]);
   await waitForFlap(flap);
   door.classList.remove('closing');
   render();
@@ -554,7 +565,7 @@ async function openDoor(day) {
     if (normal) setOpened(day, true);
     else {
       early.add(day);
-      save(session, key + 'early', [...early]);
+      save(session, progressKey + 'early', [...early]);
     }
     feedback = '';
     door.classList.add('opening');
@@ -594,7 +605,7 @@ $('bell').addEventListener('click', async () => {
       early.clear();
       token = '';
       state.unlocked = false;
-      save(session, key + 'early', []);
+      save(session, progressKey + 'early', []);
       save(session, key + 'bell', '');
       feedback = 'relocked';
       render();
@@ -665,6 +676,7 @@ async function shareCalendar() {
     night: lightOptions.get(light),
     music: musicOn ? 'on' : 'off',
   });
+  if (unlockedFromLink) url.searchParams.set('unlock', 'on');
   const title = document.title;
   const data = { title, url: url.href };
   sharing = true;
@@ -715,7 +727,7 @@ addEventListener('visibilitychange', () => {
   if (!document.hidden) void refresh();
 });
 addEventListener('storage', event => {
-  if (!event.key?.startsWith(key + 'opened-')) return;
+  if (!event.key?.startsWith(progressKey + 'opened-')) return;
   syncOpenedDoors();
   render();
   void refresh();
@@ -729,6 +741,8 @@ addEventListener('keydown', event => {
   if (event.key === 'Escape') hideDoorTooltip();
 });
 setupDoors();
+$('bell').hidden = unlockedFromLink;
+$('day-note').hidden = unlockedFromLink;
 scheduleTomte($('tomte'));
 syncOpenedDoors();
 syncDaylightCycle();
