@@ -16,7 +16,7 @@ const text = {
     before: 'Första luckan öppnas den 1 december.',
     share: 'Dela julkalendern', shareLink: 'Länk till julkalendern', copy: 'Kopiera länk',
     copied: 'Länken kopierades.', copyHelp: 'Markera och kopiera länken ovan.', email: 'E-post',
-    artwork: 'Visa projektbild', playRadio: 'Spela julradion', stopRadio: 'Stoppa julradion',
+    artwork: 'Visa projektbild', radio: 'Julradio', playRadio: 'Spela julradion', startingRadio: 'Startar…', stopRadio: 'Stoppa julradion',
   },
   en: {
     title: 'Christmas Calendar', month: 'December', night: 'Night', day: 'Day', cycle: 'Cycle', lighting: 'Lighting', music: 'Music on', off: 'Music off',
@@ -32,7 +32,7 @@ const text = {
     before: 'The first door opens on December 1.',
     share: 'Share calendar', shareLink: 'Calendar link', copy: 'Copy link',
     copied: 'Link copied.', copyHelp: 'Select and copy the link above.', email: 'Email',
-    artwork: 'View project image', playRadio: 'Play Christmas radio', stopRadio: 'Stop Christmas radio',
+    artwork: 'View project image', radio: 'Xmas radio', playRadio: 'Play Xmas radio', startingRadio: 'Starting…', stopRadio: 'Stop Xmas radio',
   },
 };
 const positions = [
@@ -56,7 +56,7 @@ const reveal = $('reveal');
 const doorTooltip = $('door-tooltip');
 const effects = weather($('weather'), $('background-snow'), card.closest('.calendar'), () => daylight);
 const music = christmasRadio(() => {
-  musicOn = false;
+  musicState = 'off';
   removeMusicStartListeners();
   updateOption('music', 'off');
   feedback = 'radioError';
@@ -117,7 +117,8 @@ function promoteEarlyDoors() {
 let active = null;
 let busy = false;
 let ringing = false;
-let musicOn = initialOptions.get('music') === 'on';
+let musicState = initialOptions.get('music') === 'on' ? 'waiting' : 'off';
+let musicAttempt = 0;
 let stopClip = () => {};
 let presentationRequest = null;
 let feedback = '';
@@ -281,9 +282,7 @@ function render() {
   lightSelect.value = light;
   lightSelect.setAttribute('aria-label', word.lighting);
   for (const option of lightSelect.options) option.textContent = word[option.value];
-  $('music').setAttribute('aria-pressed', String(musicOn));
-  $('music-label').textContent = musicOn ? word.music : word.off;
-  renderRadioSample();
+  renderMusic();
   $('lang').textContent = language === 'sv' ? 'EN' : 'SV';
   $('lang').setAttribute('lang', language === 'sv' ? 'en' : 'sv');
   $('lang').setAttribute('aria-label', word.switchLanguage);
@@ -369,11 +368,24 @@ async function refresh() {
   }
 }
 
-function renderRadioSample() {
+function canStopMusic() {
+  return musicState === 'starting' || musicState === 'playing';
+}
+
+function renderMusic() {
+  const word = t();
+  const label = { off: word.off, waiting: word.radio, starting: word.startingRadio, playing: word.music }[musicState];
+  const waiting = musicState === 'waiting';
+  const playing = musicState === 'playing';
+  const header = $('music');
+  header.setAttribute('aria-pressed', String(playing));
+  header.setAttribute('aria-label', waiting ? word.playRadio : label);
+  $('music-icon').textContent = waiting ? '▶' : '♫';
+  $('music-label').textContent = label;
   const button = $('sample-radio-toggle');
   if (!button) return;
-  button.textContent = musicOn ? t().stopRadio : t().playRadio;
-  $('sample-radio-status').textContent = feedback === 'radioError' ? t().radioError : '';
+  button.textContent = playing ? word.stopRadio : musicState === 'starting' ? label : word.playRadio;
+  $('sample-radio-status').textContent = feedback === 'radioError' ? word.radioError : '';
 }
 
 function mountRadio(root, signal) {
@@ -391,7 +403,7 @@ function mountRadio(root, signal) {
   status.setAttribute('role', 'status');
   face.append(station, button);
   root.append(face, status);
-  renderRadioSample();
+  renderMusic();
 }
 
 async function mountSample(project, signal) {
@@ -637,22 +649,40 @@ $('light').addEventListener('change', event => {
   updateOption('night', lightOptions.get(light));
 });
 const startRequestedMusic = event => {
-  if (!musicOn || !event.isTrusted || event.key === 'Escape' || event.target.closest?.('#music')) return;
-  void music.resume().then(playing => {
-    if (playing) removeMusicStartListeners();
-  });
+  if (musicState !== 'waiting' || !event.isTrusted || event.key === 'Escape' || event.target.closest?.('#music, #sample-radio-toggle')) return;
+  void playMusic(true);
 };
+function addMusicStartListeners() {
+  document.addEventListener('click', startRequestedMusic, true);
+  document.addEventListener('keydown', startRequestedMusic, true);
+}
 function removeMusicStartListeners() {
   document.removeEventListener('click', startRequestedMusic, true);
   document.removeEventListener('keydown', startRequestedMusic, true);
 }
+async function playMusic(fromGesture = false) {
+  const attempt = ++musicAttempt;
+  if (fromGesture) musicState = 'starting';
+  const playback = music.resume();
+  renderMusic();
+  const playing = await playback;
+  if (attempt !== musicAttempt || musicState === 'off') return;
+  musicState = playing ? 'playing' : 'waiting';
+  if (playing) removeMusicStartListeners();
+  renderMusic();
+}
 function toggleMusic() {
-  removeMusicStartListeners();
   if (feedback === 'radioError') feedback = '';
-  musicOn = !musicOn;
-  if (musicOn) void music.resume();
-  else music.suspend();
-  updateOption('music', musicOn ? 'on' : 'off');
+  if (canStopMusic()) {
+    musicState = 'off';
+    removeMusicStartListeners();
+    music.suspend();
+    updateOption('music', 'off');
+  } else {
+    updateOption('music', 'on');
+    addMusicStartListeners();
+    void playMusic(true);
+  }
   render();
 }
 $('music').addEventListener('click', toggleMusic);
@@ -674,7 +704,7 @@ async function shareCalendar() {
   url.search = new URLSearchParams({
     language,
     night: lightOptions.get(light),
-    music: musicOn ? 'on' : 'off',
+    music: musicState === 'off' ? 'off' : 'on',
   });
   if (unlockedFromLink) url.searchParams.set('unlock', 'on');
   const title = document.title;
@@ -747,10 +777,9 @@ scheduleTomte($('tomte'));
 syncOpenedDoors();
 syncDaylightCycle();
 render();
-if (musicOn) {
-  document.addEventListener('click', startRequestedMusic, true);
-  document.addEventListener('keydown', startRequestedMusic, true);
-  void music.resume();
+if (musicState === 'waiting') {
+  addMusicStartListeners();
+  void playMusic();
 }
 void refresh();
 setInterval(() => { if (!document.hidden) void refresh(); }, 30_000);
