@@ -268,14 +268,14 @@
   },
   {
     "day": 18,
-    "title": "Voltura AI Watcher",
+    "title": "Voltura Swim",
     "started": 2026,
     "description": {
-      "sv": "En liten Windows-app för att hålla koll på Codex-aktivitet.",
-      "en": "A small Windows app for keeping an eye on Codex activity."
+      "sv": "Hitta simhallar, kolla öppettider och planera ditt nästa dopp.",
+      "en": "Find swimming pools, check opening hours and plan your next swim."
     },
-    "url": "https://voltura.github.io/voltura-ai-watcher/",
-    "image": "ai",
+    "url": "https://swim.voltura.se/",
+    "image": "swim",
     "note": {
       "sv": "Om snön faller ikväll, stanna gärna vid fönstret en stund.",
       "en": "If it snows tonight, linger by the window for a moment."
